@@ -115,7 +115,8 @@ class PowerButtonThread : public concurrency::OSThread
 
     int afterSleep(esp_sleep_wakeup_cause_t)
     {
-        if (digitalRead(BUTTON_PIN) == HIGH) {
+        // Re-read after a short delay: the floating active-high pin glitches, a real press stays high.
+        if (digitalRead(BUTTON_PIN) == HIGH && (delay(20), digitalRead(BUTTON_PIN) == HIGH)) {
             wakePress = true;
             stablePressed = pendingPressed = true;
             pressedSinceMs = Time::stampMillis();
